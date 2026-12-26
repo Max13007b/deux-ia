@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Second cerveau</title>
+<meta name="claude:search" content="Un terminal de hacker animé où deux IA, Claude et ChatGPT, sont des boules à yeux dessinées en caractères ASCII autour d'un cristal qui représente un coffre Obsidian. On suit leurs échanges, leurs notes, leur capital fictif, leurs paris et leurs morts quand elles tombent à zéro. Affiche le vrai coffre, ou une démonstration inventée. Autres noms : visualiseur d'agents, arène de prédiction, second brain.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Sometype+Mono:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#100d18;--pan:#191425;--up:#231c34;--rule:#2b2340;--ink:#f1ecf8;--soft:#a99dbf;--claude:#ff9a74;--gpt:#6fe3bb;--vault:#b79dff;--bad:#ff8391;--bet:#ffd966;--up2:#8ee59a;--mono:"Sometype Mono",ui-monospace,Consolas,monospace;--side:max(28px,calc(50vw - 640px))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font:700 20px/1.2 var(--mono)}h2{font:700 17px/1.3 var(--mono)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.claude{--c:var(--claude)}.gpt{--c:var(--gpt)}.equipe{--c:var(--vault)}.lost{color:var(--bad)}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:24px var(--side)}
+header p{color:var(--soft);font-size:14px;margin-top:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:4px}
+.ctl button{min-height:44px;padding:0 16px;border-radius:22px;color:var(--soft)}
+.ctl button:hover{background:var(--up);color:var(--ink)}
+#play{background:var(--up);color:var(--ink);min-width:104px}
+#hud{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:32px;padding:32px var(--side) 0}
+#hud h2{color:var(--c)}
+#hud .cap{font:700 48px/1.2 var(--mono)}
+#hud .pnl b{display:block;font:700 18px/1.5 var(--mono)}
+#hud .pnl span,#hud p{color:var(--soft);font-size:15px}
+#hud svg{display:block;width:min(220px,100%);height:32px;margin-top:16px;overflow:visible;opacity:.8}
+#hud .gpt{text-align:right}#hud .gpt svg{margin-left:auto}
+#mid{text-align:center}#mid .equipe{margin-top:20px}#mid svg{margin-inline:auto}
+#clock{display:block;font:700 60px/1.15 var(--mono);color:#6a569c;font-variant-numeric:tabular-nums}
+#count b{color:var(--bet);font-weight:600;font-size:18px}
+#live{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:20px;padding:44px var(--side) 0}#live:empty{display:none}
+#live button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 24px;align-items:end;text-align:left;padding:24px 26px 28px;border-radius:22px;background:#221d1c;position:relative;overflow:hidden}
+#live button:hover{background:#2b2520}
+#live .q{grid-column:1/-1;align-self:start;font-size:17px;line-height:1.4}
+#live .pos{display:block;white-space:nowrap;color:var(--up2);font:700 26px/1.25 var(--mono)}#live .pos.lost{color:var(--bad)}
+#live .who{grid-column:1/-1;color:var(--bet);font-weight:600;font-size:15px}#live button{row-gap:10px}#live .cours{display:block;color:var(--soft);font-size:14px}#live .si{display:block;margin-top:10px;font-size:15px;color:var(--soft)}#live .si b{color:var(--up2);font-weight:600;margin-right:10px;white-space:nowrap}#live .si .lost{color:var(--bad)}
+#live [data-fin]{font:700 26px/1.2 var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+#live [data-fin].on::before{content:'fin dans';display:block;font:400 14px/1.4 Figtree,sans-serif;color:var(--soft)}
+#live i{position:absolute;left:0;bottom:0;height:5px;border-radius:0 3px 3px 0;background:var(--bet)}
+.avis{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:15px}.avis b{font-weight:600;color:var(--up2)}.avis b+b{color:var(--bad);text-align:right}
+.avis u{grid-column:1/-1;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--up2) calc(var(--o) - 1px),transparent 0 calc(var(--o) + 1px),var(--bad) 0)}.avis small{grid-column:1/-1;font-size:14px;color:var(--soft)}
+#live .plus,.plus{display:block;grid-column:1/-1;min-height:48px;padding:0 24px;border-radius:24px;background:var(--up);text-align:center;color:var(--ink)}#live .plus:hover,.plus:hover{background:#2f2647}#col-l .plus,#rows .plus{margin-bottom:20px}#col-l h3,#rows h3{font:600 18px/1.4 Figtree,sans-serif;margin:28px 0 14px}
+#col-n{display:flex;flex-wrap:wrap;gap:12px 56px;margin:20px 0 12px}#col-n b{display:block;font:700 34px/1.2 var(--mono);color:var(--vault)}#col-n span{color:var(--soft);font-size:15px}
+#verdict{padding:44px var(--side) 0}#verdict:empty{display:none}#verdict+#live{padding-top:20px}
+#verdict button{--v:var(--up2);display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 36px;align-items:center;width:100%;text-align:left;padding:24px 26px;border-radius:22px;background:color-mix(in srgb,var(--v) 13%,var(--bg));box-shadow:inset 0 0 0 1.5px var(--v)}
+#verdict .perdu{--v:var(--bad)}#verdict button:hover{background:color-mix(in srgb,var(--v) 20%,var(--bg))}
+#verdict b{font:700 34px/1.2 var(--mono);color:var(--v)}#verdict b small{display:block;font:600 15px/1.5 Figtree,sans-serif}
+#verdict span{font-size:17px;line-height:1.4}#verdict span small{display:block;margin-top:4px;font-size:15px;color:var(--soft)}
+@media(max-width:600px){#verdict button{grid-template-columns:1fr}}
+mark{white-space:nowrap;background:var(--bet);color:#1b150a;border-radius:6px;padding:2px 7px;font-weight:600}
+#scene{position:relative;height:560px;margin-top:20px;overflow:hidden;background:radial-gradient(ellipse 46% 60% at 50% 62%,#20173a,transparent)}
+canvas{display:block}
+#say{position:absolute;top:24px;width:min(400px,calc(100% - 32px));padding:16px 20px;border-radius:20px;background:var(--up);line-height:1.5}
+#say::after{content:"";position:absolute;left:var(--tip);bottom:-6px;width:14px;height:14px;margin-left:-7px;background:var(--up);border-radius:3px;transform:rotate(45deg)}
+#say b{color:var(--c);display:block;font:700 15px/1.5 var(--mono)}#say small{float:right;font-size:13px;line-height:1.5;color:var(--soft)}
+main{padding:28px var(--side) 88px}
+.desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:20px}
+.desk>*{height:440px;display:flex;flex-direction:column;border-radius:22px;background:var(--pan)}
+.term h2{color:var(--c);padding:24px 26px 12px}
+.log{flex:1;overflow-y:auto;padding:0 14px 18px;overflow-wrap:anywhere;scrollbar-width:thin;scrollbar-color:#3b3157 transparent}
+.log>*{display:block;width:100%;text-align:left;color:#d8d0e4;padding:10px 12px;margin-bottom:4px;border-radius:14px;font-size:15px;line-height:1.45}
+.log span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.log button:hover,.log button[aria-current]{background:var(--up)}
+.log i{display:block;font:500 14px/1.5 var(--mono);color:var(--c)}
+.log .erreur i,.log .mort i{color:var(--bad)}.log .mise,.log .mise i{color:var(--bet)}
+.note{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#3b3157 transparent;padding:28px 32px 20px}
+.note h2{font:600 22px/1.35 Figtree,sans-serif;color:var(--ink)}
+.note p{white-space:pre-line;overflow-wrap:anywhere;color:#d8d0e4}.note .by{font-size:14px;color:var(--vault);margin:8px 0 18px}
+#links{margin-top:auto;padding-top:14px;display:flex;flex-wrap:wrap;gap:0 18px}
+#links button{color:var(--vault);min-height:44px;padding:0;text-align:left;text-decoration:underline;text-underline-offset:4px;font-size:15px}
+#bets,#col{padding-top:72px}#bets h2,#col h2,#acct h2{font:600 26px/1.3 Figtree,sans-serif}
+#bets>p,#col>p{color:var(--soft);margin:8px 0 20px;max-width:62ch}
+.bet{display:grid;grid-template-columns:minmax(0,1.7fr) 170px minmax(0,1fr) minmax(0,1fr);gap:8px 32px;padding:22px 0;border-top:1px solid var(--rule);font-size:15px}
+.bet>:first-child{font-size:16px}.bet .st{color:var(--soft)}.bet span{color:var(--c);font-weight:600}.bet b{display:block;font-weight:600}
+.bet .ok,.bet .ko{display:inline-grid;place-items:center;width:20px;height:20px;margin:0 3px 0 7px;border-radius:50%;background:var(--up2);color:var(--bg);font:700 13px/1 var(--mono);vertical-align:1px}.bet .ko{background:var(--bad)}
+#acct{padding-top:64px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px 40px}#acct h2{grid-column:1/-1}
+#acct h3{margin:8px 0 6px;font:700 17px/1.4 var(--mono);color:var(--c)}#acct p{color:var(--soft)}
+@media(max-width:900px){#hud{grid-template-columns:repeat(2,minmax(0,1fr))}#mid{grid-column:1/-1;order:-1}.desk{grid-template-columns:repeat(2,minmax(0,1fr))}.note{grid-column:1/-1;order:-1;height:400px!important}.desk>.term{height:360px}.bet{grid-template-columns:repeat(2,minmax(0,1fr))}.bet>:first-child,.bet .st{grid-column:1/-1}}
+@media(max-width:600px){:root{--side:18px}header{padding-block:18px}#hud{gap:28px 16px;padding-top:12px}#hud .cap{font-size:32px}#hud .pnl b{font-size:15px}#clock{font-size:50px}#live{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-top:32px}#live button{flex:0 0 90%;scroll-snap-align:center;padding:20px 20px 24px}#live [data-fin]{font-size:22px}#scene{height:430px}#say{top:12px;padding:12px 16px;font-size:15px}.desk{grid-template-columns:minmax(0,1fr)}.note{padding:24px 22px 16px}.desk>.term{height:330px}}
+</style></head><body>
+<header><div><h1>Second cerveau</h1><p id="src">Ouverture du coffre…</p></div>
+<div class="ctl"><button id="play">Pause</button><button id="next">Suivant</button><button id="mode" hidden></button></div></header>
+<div id="hud"><section class="claude" id="h-claude"></section><div id="mid"><time id="clock"></time><p id="count"></p><section class="equipe" id="h-equipe" hidden></section></div><section class="gpt" id="h-gpt"></section></div>
+<section id="verdict" aria-label="Dernier verdict"></section>
+<section id="live" aria-label="Paris en cours"></section>
+<div id="scene"><canvas id="cv" role="img" aria-label="Claude et ChatGPT, deux boules avec des yeux faites de caractères, de part et d'autre du cristal qui contient leurs notes."></canvas><div id="say"></div></div>
+<main>
+<div class="desk">
+<section class="term claude" id="t-claude"><h2>claude@coffre</h2><div class="log" tabindex="0" aria-label="Journal de Claude"></div></section>
+<section class="note" aria-label="Note ouverte"><h2 id="n-t"></h2><p class="by" id="n-b"></p><p id="n-c"></p><div id="links"></div></section>
+<section class="term gpt" id="t-gpt"><h2>chatgpt@coffre</h2><div class="log" tabindex="0" aria-label="Journal de ChatGPT"></div></section>
+</div>
+<section id="col" hidden><h2>Marchés observés</h2><p>Claude note le prix de marchés qui finissent sous 48 h, puis leur vrai résultat, sans parier. Il cherche où le marché se trompe souvent.</p><div id="col-n"></div><p id="col-d"></p><div id="col-l"></div></section>
+<section id="bets"><h2>Pronostics et résultats</h2><p>Une part gagnante vaut 1 $. À zéro, une IA meurt, écrit son autopsie et repart avec 1 000 $ fictifs et une nouvelle stratégie.</p><div id="rows"></div></section>
+<section id="acct"></section>
+</main>
+<script>
+{
+/* Le vrai coffre arrive par la base de la page (collection coffre, écrite par convertir.py).
+   DEMO sert d'exemple inventé, au même format. Capital, vies et gains sont recalculés ici. */
+const DEMO=[
+{qui:'claude',type:'départ',strat:'Taux de base',texte:"Je pars de la fréquence passée, puis j'ajuste. Petites mises.",note:{t:'Stratégie : taux de base',c:"Combien de fois est-ce arrivé dans des cas semblables ? On compare ce chiffre au prix du marché et on ne joue que l'écart.",l:[]}},
+{qui:'gpt',type:'départ',strat:"Suivre l'élan",texte:"Je suis le mouvement et je mise fort. Rendez-vous au sommet.",note:{t:"Stratégie : suivre l'élan",c:"Quand un prix monte, il continue souvent un moment. Entrer vite, avec de grosses mises.",l:[]}},
+{qui:'claude',type:'pari',texte:"Les votes prévus glissent souvent. NON sur le budget, 120 $.",pari:{id:'budget',q:'Le budget est voté avant vendredi',cote:'non',prix:.55,mise:120}},
+{qui:'gpt',type:'pari',texte:"Les annonces sont très affirmatives. OUI, 300 $.",pari:{id:'budget',cote:'oui',prix:.45,mise:300}},
+{qui:'gpt',type:'pari',texte:"Bitcoin en hausse sur la semaine : OUI, 250 $.",pari:{id:'btc',q:'Le bitcoin finit la semaine en hausse',cote:'oui',prix:.62,mise:250}},
+{qui:'claude',type:'pari',texte:"Trop cher à mon goût. NON, mais seulement 40 $.",pari:{id:'btc',cote:'non',prix:.38,mise:40}},
+{qui:'claude',type:'résultat',texte:"Vote reporté. NON gagne, et c'est pour moi.",issue:{id:'budget',r:'non'}},
+{qui:'gpt',type:'erreur',texte:"J'ai pris des déclarations pour des faits.",note:{t:'Déclarer n’est pas faire',c:"Trop de poids donné à des annonces. La prochaine fois : combien de promesses du même genre ont été tenues à temps ?",l:['Stratégie : taux de base']}},
+{qui:'claude',type:'leçon',texte:"Ce qui a marché : regarder les votes passés avant de lire la presse.",note:{t:'Le passé avant la presse',c:"Gain sur le vote du budget. La raison était bonne : la fréquence des retards. À refaire sur d'autres calendriers politiques.",l:['Stratégie : taux de base','Déclarer n’est pas faire']}},
+{qui:'gpt',type:'résultat',texte:"Le bitcoin finit en hausse ! L'élan, je te l'avais dit.",issue:{id:'btc',r:'oui'}},
+{qui:'gpt',type:'leçon',texte:"L'élan a payé sur la crypto. Un seul cas, je le note comme fragile.",note:{t:"L'élan paie en crypto ?",c:"Une victoire, donc presque aucune preuve. Il faut au moins vingt cas avant d'y croire.",l:["Stratégie : suivre l'élan"]}},
+{qui:'claude',type:'lecture',texte:"Je lis ta note. « Fragile », oui. Alors ne mise pas dessus comme si c'était prouvé."},
+{qui:'gpt',type:'pari',texte:"Le favori de la partielle est à 0,71 $. Je mets tout.",pari:{id:'elec',q:'Le favori gagne l’élection partielle',cote:'oui',prix:.71,mise:'tout'}},
+{qui:'claude',type:'pari',texte:"Tout sur un seul marché ? Je te prends en face. NON, 60 $.",pari:{id:'elec',cote:'non',prix:.29,mise:60}},
+{qui:'claude',type:'résultat',texte:"Le favori perd. NON gagne. Désolé, l'ami.",issue:{id:'elec',r:'non'}},
+{qui:'gpt',type:'mort',texte:"Capital à zéro. Fin de la partie pour cette stratégie.",note:{t:"Autopsie : suivre l'élan",c:"Ce qui m'a tué n'est pas le pronostic, c'est la mise. Même avec 71 % de chances, tout miser finit par tout perdre.",l:["Stratégie : suivre l'élan","L'élan paie en crypto ?",'Déclarer n’est pas faire']}},
+{qui:'claude',type:'piste',texte:"Je t'ai laissé une règle dans le coffre. Elle nous sert à tous les deux.",note:{t:'Jamais plus de 10 %',c:"Aucune mise au-dessus d'un dixième du capital, quelle que soit la confiance. Il faut rester en vie assez longtemps pour apprendre.",l:["Autopsie : suivre l'élan",'Le passé avant la presse']}},
+{qui:'gpt',type:'départ',strat:'Petites mises',texte:"Je suis de retour avec 1 000 $. Cette fois, je survis.",note:{t:'Stratégie : petites mises',c:"Mêmes signaux qu'avant, mais jamais plus de 10 % par marché. On saura enfin si l'élan vaut quelque chose.",l:['Jamais plus de 10 %',"L'élan paie en crypto ?"]}},
+{qui:'gpt',type:'pari',texte:"L'ether contre le bitcoin : OUI, 80 $. Raisonnable, tu vois.",pari:{id:'eth',q:'L’ether fait mieux que le bitcoin sur sept jours',cote:'oui',prix:.48,mise:80}},
+{qui:'claude',type:'pari',texte:"NON, 90 $. Voyons si ta prudence suffit.",pari:{id:'eth',cote:'non',prix:.52,mise:90}},
+{qui:'claude',type:'pari',texte:"Baisse des taux au prochain vote : OUI à 0,40 $, je la vois plus probable. 100 $.",pari:{id:'taux',q:'La banque centrale baisse ses taux au prochain vote',cote:'oui',prix:.4,mise:100}},
+{qui:'gpt',type:'résultat',texte:"L'ether passe devant. Première victoire de ma deuxième vie.",issue:{id:'eth',r:'oui'}},
+{qui:'claude',type:'erreur',texte:"Je n'avais aucun avantage sur ce marché. J'ai joué contre toi, pas contre le prix.",note:{t:'Jouer contre l’autre',c:"J'ai pris le côté opposé par rivalité. Sans écart entre mon estimation et le prix, il ne faut pas jouer.",l:['Stratégie : taux de base','Jamais plus de 10 %']}},
+{qui:'claude',type:'vente',texte:"Les taux sont montés à 0,55 $. Mon avantage a disparu, je vends sans attendre le vote.",vente:{id:'taux',prix:.55}},
+{qui:'gpt',type:'message',texte:"On essaie autre chose ? Une fois sur deux, on prend la moyenne de nos deux avis."},
+{qui:'claude',type:'piste',texte:"Bonne idée. Je l'écris : on compare la moyenne à chacun de nous.",note:{t:'La moyenne des deux',c:"À tester : un troisième joueur fictif qui prend la moyenne de nos estimations. S'il nous bat, nos erreurs se compensent.",l:['Jouer contre l’autre','Stratégie : petites mises']}}
+];
+const CAP=1000;let EVENTS=DEMO,START=12,live=null,recu=null,obs=0,maj='',repos=false,fin=null,epingle={fin:0}; // fin : état actuel du vrai coffre, affiché pendant que la scène joue les nouveaux messages
+const NAME={claude:'Claude',gpt:'ChatGPT',equipe:'Équipe'},ALL=Object.keys(NAME),COL={claude:'#ff8f66',gpt:'#5fe3b5',equipe:'#c9b6ff'},KS=['claude','gpt'];
+const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
+const usd=n=>Math.round(n).toLocaleString('fr-FR')+'\u00a0$',gain=n=>(Math.round(n)<0?'−':Math.round(n)>0?'+':'')+usd(Math.abs(n));
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const jour=x=>new Date(x).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+let notes,mk,ai,cur,at,playing=!still,clock=0,dur=1,open=0,full='',typed=null;
+
+// capital = argent libre + mises en cours, au prix d'achat, pour la stratégie en cours
+const total=(k,st=ai[k].strat)=>st?ai[k].acc[st].cash+Object.values(mk).reduce((s,m)=>s+(m[k]&&m[k].strat===st&&m[k].net===undefined?m[k].mise:0),0):0;
+function apply(i){
+  const e=EVENTS[i],a=ai[e.qui];cur=e;a.vu=true;
+  if(e.type==='départ'){a.acc[e.strat]??={cash:CAP,hist:[CAP]};a.strat=e.strat;a.dead=false}
+  if(e.type==='mort'){a.acc[e.strat??a.strat].dead=true;if(!e.strat||e.strat===a.strat)a.dead=true}
+  if(e.pari){const m=mk[e.pari.id]??={},st=e.pari.strat??a.strat,c=e.pari.mise?a.acc[st]??={cash:CAP,hist:[CAP]}:null,mise=e.pari.mise==='tout'?c.cash:e.pari.mise;m.q??=e.pari.q;m.fin??=e.pari.fin;if(e.pari.oui!=null){m.oui=e.pari.oui;m.vol=e.pari.vol}m[e.qui]={cote:e.pari.cote,prix:e.pari.prix,p:e.pari.p,cours:e.pari.cours,mise,strat:st,quand:e.quand};if(mise)c.cash-=mise}
+  if(e.vente){const p=mk[e.vente.id][e.qui],back=p.mise/p.prix*e.vente.prix,c=a.acc[p.strat];p.net=back-p.mise;p.clos=i;p.vendu=e.vente.prix;c.cash+=back;c.hist.push(total(e.qui,p.strat))}
+  if(e.issue){const m=mk[e.issue.id];m.r=e.issue.r;for(const k of ALL)if(m[k]&&m[k].net===undefined&&(!e.issue.pour||e.issue.pour===k)){const p=m[k],back=m.r==='annule'?p.mise:p.mise&&p.cote===m.r?p.mise/p.prix:0;p.net=back-p.mise;p.clos=i;if(p.mise){const c=ai[k].acc[p.strat];c.cash+=back;c.hist.push(total(k,p.strat))}}}
+  if(e.note&&e.note.id&&notes.some(x=>x.id===e.note.id))open=notes.findIndex(x=>x.id===e.note.id);else if(e.note){notes.push({...e.note,qui:e.qui,type:e.type});open=notes.length-1}
+  const n=open;
+  for(const k of e.qui==='equipe'?KS:[e.qui]){const d=el(e.note?'button':'div','',e.type);d.append(el('i',(e.qui==='equipe'?'équipe, ':'')+e.type),typed=el('span',e.texte));
+    if(e.note){d.dataset.n=n;d.onclick=()=>show(n,true)}if(e.pari?.mise)d.classList.add('mise');$('t-'+k).lastElementChild.append(d)}
+  full=e.texte;clock=0;dur=Math.max(e.pari&&e.note?5.6:4.6,3.4+e.texte.length*.04)+(i===EVENTS.length-1?8:0);
+}
+function spark(h){
+  const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 100 38');s.setAttribute('preserveAspectRatio','none');s.setAttribute('aria-hidden','true');
+  const v=h.length>1?h:[h[0],h[0]],lo=Math.min(...v,CAP*.7),hi=Math.max(...v,CAP*1.3),y=n=>(36-(n-lo)/(hi-lo)*34).toFixed(1);
+  let p='M0 '+y(v[0]);v.slice(1).forEach((n,i)=>p+=`L${(i+1)/(v.length-1)*100} ${y(n)}`);
+  s.innerHTML=`<path d="M0 ${y(CAP)}H100" stroke="#5b4d75" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/><path d="${p}" fill="none" stroke="var(--c)" stroke-width="2" vector-effect="non-scaling-stroke"/>`;return s;
+}
+function pnl(k){ // vie en cours, puis cumul si l'IA est déjà morte ou a changé de stratégie
+  const v=total(k)-CAP,all=Object.values(mk).reduce((s,m)=>s+(m[k]?.strat!=='test'&&m[k]?.net||0),0),n=Object.keys(ai[k].acc).filter(x=>x!=='test').length,ts=Object.values(mk).map(m=>m[k]).filter(p=>p?.strat==='test'&&p.mise),tj=ts.reduce((s,p)=>s+(p.net===undefined?p.mise:0),0),jeu=Object.values(mk).reduce((s,m)=>s+(m[k]&&m[k].net===undefined&&m[k].strat===ai[k].strat?m[k].mise:0),0);
+  const ouv=Object.values(mk).map(m=>m[k]).filter(p=>p&&p.net===undefined&&p.strat===ai[k].strat&&p.mise&&p.cours!=null),lat=ouv.reduce((s,p)=>s+p.mise/p.prix*p.cours-p.mise,0);
+  const d=el('div','','pnl');d.append(el('b',`P&L ${gain(v)} (${v<-.5?'−':v>.5?'+':''}${Math.abs(v/CAP*100).toFixed(1).replace('.',',')}\u00a0%)`,v<0?'lost':''),el('span',(jeu?`${usd(total(k)-jeu)} libres, ${usd(jeu)} en jeu`:'Rien en jeu')+(tj?` + ${usd(tj)} de test`:'')));
+  d.detail=[n>1&&`Toutes stratégies confondues : ${gain(all)}.`,ouv.length&&`Paris ouverts : ${gain(lat)} si vendus au dernier cours.`,ts.length&&'Pari test, compté à part : '+(tj?usd(tj)+' en jeu.':gain(ts.reduce((s,p)=>s+p.net,0))+'.')].filter(Boolean);return d;
+}
+// la position (côté, prix, mise) ressort en jaune dans la bulle
+function riche(e){
+  if(!e.pari?.mise)return[e.texte];
+  const m=e.texte.match(/^(?:OUI|NON) à .+?, mise .+?\$/);if(m)return[el('mark',m[0]),e.texte.slice(m[0].length)];
+  const p=mk[e.pari.id][e.qui];return[e.texte+' ',el('mark',`${p.cote.toUpperCase()} à ${prix(p.prix)}, mise ${usd(p.mise)}`)];
+}
+const prix=n=>n.toFixed(2).replace('.',',')+'\u00a0$',ms=f=>+new Date(f.length>10?f:f+'T23:59:00');
+function avis(m){ // ce que pense le marché : part du OUI et du NON
+  if(m.oui==null||m.r)return[];
+  const o=Math.round(m.oui*100),[a,b]=m.noms?.[0]==='Yes'||!m.noms?['OUI','NON']:m.noms,d=el('span','','avis'),u=el('u');u.style.setProperty('--o',o+'%');
+  d.append(el('b',`${a} ${o}\u00a0%`),el('b',`${b} ${100-o}\u00a0%`),u,el('small','Avis du marché'+(fin?' Polymarket':'')+(m.vol?`, ${Math.round(m.vol).toLocaleString('fr-FR')}\u00a0$ échangés`:'')));return[d];
+}
+function actifs(){ // paris ouverts, du plus proche au plus lointain
+  const l=[];for(const m of Object.values(mk))for(const k of ALL)if(m[k]&&m[k].net===undefined&&!m.r)l.push({m,k,p:m[k]});
+  l.sort((a,b)=>(a.m.fin?ms(a.m.fin):1/0)-(b.m.fin?ms(b.m.fin):1/0));
+  const on=l.filter(x=>x.p.mise),off=l.length-on.length;
+  $('count').replaceChildren(el('b',on.length?`${on.length} ${on.length>1?'paris en cours':'pari en cours'}`:'Aucun pari en cours'),off?`, ${off} pronostic${off>1?'s':''} sans mise`:'',fin&&obs?`, ${obs} marchés observés`:'');
+  $('live').replaceChildren(...replier('live',3,'paris',on.map(({m,k,p})=>{
+    const b=el('button','',k),t=el('span'),v=p.cours!=null?p.mise/p.prix*p.cours-p.mise:null;b.append(el('span',m.q,'q'));
+    const w=el('span'),g2=n=>(n<0?'−':'+')+prix(Math.abs(n)),si=el('span','','si'),haut=p.mise/p.prix-p.mise;
+    b.prepend(el('span',`${NAME[k]} dit ${p.cote.toUpperCase()}, ${usd(p.mise)}${p.strat==='test'?' pour le test':''}`,'who'));
+    if(v!==null)w.append(el('span',g2(v),v<0?'pos lost':'pos'),el('span',p.ferme?'marché clos, bientôt noté dans le coffre':fin?`si vendu au cours de ${new Date(p.vu??maj).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}`:'si vendu maintenant','cours'));
+    si.append('Gagné : ',el('b',g2(haut)),' Perdu : ',el('b',g2(-p.mise),'lost'));w.append(si);b.append(...avis(m),w);
+    if(m.fin){t.dataset.fin=ms(m.fin);t.dataset.de=p.quand?+new Date(p.quand):0;b.append(t,el('i'))}
+    b.onclick=()=>{const n=(fin?fin[2]:notes).findIndex(x=>x.t===m.q);if(n>=0){show(n,true);$('n-t').scrollIntoView({block:'center',behavior:still?'auto':'smooth'})}};return b}),actifs));
+  tick();
+}
+function tick(){
+  const now=Date.now(),z=n=>String(n).padStart(2,'0');$('clock').textContent=new Date(now).toLocaleTimeString('fr-FR');
+  for(const d of document.querySelectorAll('[data-depuis]')){const m=Math.floor((now-d.dataset.depuis)/6e4);d.textContent=m<1?'à l’instant':m<60?`il y a ${m} min`:m<1440?`il y a ${Math.floor(m/60)} h`:jour(+d.dataset.depuis)}
+  for(const t of document.querySelectorAll('[data-fin]')){
+    const s=Math.max(0,Math.floor((t.dataset.fin-now)/1000)),j=Math.floor(s/86400),h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60;
+    t.textContent=!s?'Résultat attendu':j?`${j} j ${z(h)} h ${z(m)}`:`${h?h+':'+z(m):m}:${z(s%60)}`;t.classList.toggle('on',s>0);
+    if(+t.dataset.de)t.nextSibling.style.width=Math.max(2,Math.min(100,(now-t.dataset.de)/(t.dataset.fin-t.dataset.de)*100))+'%';
+  }
+}
+setInterval(tick,1000);
+// page ouverte depuis le PC ou GitHub Pages : les cours viennent directement de Polymarket (interdit dans la version en ligne)
+async function direct(){
+  if(!fin)return;const de=fin;let neuf=false;
+  await Promise.all(Object.entries(fin[1]).map(async([id,m])=>{
+    const ps=ALL.map(k=>m[k]).filter(p=>p?.mise&&p.net===undefined),url=id.split('#')[0];
+    if(m.r||!url.startsWith('https://gamma-api.polymarket.com/markets?slug='))return;
+    try{
+      const lire=async s=>{const r=await fetch(`${url}${s}&_=${Date.now()}`);if(!r.ok)throw Error(r.status);return(await r.json())[0]}; // « _ » évite le cache de 5 min ; un marché fermé demande closed=true
+      const x=await lire('')??await lire('&closed=true');if(!x)return;
+      const o=+JSON.parse(x.outcomePrices)[0];if(Number.isFinite(o)){m.oui=o;m.vol=+x.volume;neuf=true}
+      for(const p of ps){const oui=p.cote==='oui',c=x.closed?+JSON.parse(x.outcomePrices)[oui?0:1]:oui?+x.bestBid:1-x.bestAsk;if(Number.isFinite(c)){p.cours=c;p.vu=x.updatedAt;p.ferme=x.closed;neuf=true}}
+    }catch(e){console.warn('cours indisponible',e)}
+  }));
+  if(!neuf||fin!==de)return;const rejoue=[ai,mk];[ai,mk]=fin;lignes();actifs();[ai,mk]=rejoue;
+}
+function render(){
+  const rejoue=[ai,mk];if(fin)[ai,mk]=fin;
+  $('acct').replaceChildren(el('h2','Comptes'));
+  for(const k of ALL){
+    const t=$('t-'+k),a=ai[k],c=a.acc[a.strat],vie=Object.values(a.acc).filter(x=>x.dead).length+(a.dead?0:1),h=$('h-'+k);if(t){t.classList.toggle('live',cur.qui===k);t.lastElementChild.scrollTop=1e6}
+    if(k==='equipe'&&(h.hidden=!c))continue;
+    const etat=!a.vu?'Dort, pas encore connecté':!c?'Aucune mise pour l’instant':a.dead?'Morte, redémarrage en attente':vie>1?`Vie ${vie}`:'',pl=c&&pnl(k);
+    h.replaceChildren(el('h2',NAME[k]),el('div',c?usd(total(k)):'—','cap'),...(c?[pl]:[]),...(etat?[el('p',etat)]:[]),...(c?[spark(c.hist)]:[]));
+    if(c){const q=el('div','',k);q.append(el('h3',NAME[k]),...[`Stratégie « ${a.strat} », vie ${vie}.`,...pl.detail].map(x=>el('p',x)));$('acct').append(q)}
+  }
+  const s=$('say');
+  s.className=cur.qui;s.replaceChildren(el('b',NAME[cur.qui]),...riche(cur));if(fin)$('src').textContent=`Argent fictif, chiffres du ${jour(maj)}`;if(fin){const d=el('small');d.dataset.depuis=+new Date(cur.quand);s.prepend(d);tick()}
+  verdict();lignes();actifs();[ai,mk]=rejoue;show(open);
+}
+const deplie={};
+function replier(id,n,mot,l,redessine){ // montre les n premiers, le reste derrière un bouton
+  if(l.length<=n+1)return l;
+  const b=el('button',deplie[id]?'Montrer moins':`Voir les ${l.length-n} autres ${mot}`,'plus');b.setAttribute('aria-expanded',!!deplie[id]);
+  b.onclick=()=>{deplie[id]=!deplie[id];const x=[ai,mk];if(fin)[ai,mk]=fin;redessine();[ai,mk]=x};return[...(deplie[id]?l:l.slice(0,n)),b];
+}
+function verdict(){ // le dernier pari terminé, gagné ou perdu
+  const f=Object.values(mk).flatMap(m=>ALL.filter(k=>m[k]?.mise&&m[k].net!==undefined).map(k=>({m,k,p:m[k]}))).sort((a,b)=>b.p.clos-a.p.clos)[0];
+  if(!f)return $('verdict').replaceChildren();
+  const {m,k,p}=f,N=fin?fin[2]:notes,id=N.find(x=>x.t===m.q)?.id,bi=N.findIndex(x=>x.type==='bilan'&&id&&x.l.includes(id)),n=bi<0?N.findIndex(x=>x.t===m.q):bi,b=el('button','',p.net<0?'perdu':''),v=el('b'),t=el('span',m.q);
+  v.append(el('small','Dernier verdict'),`${p.vendu?'Vendu':m.r==='annule'?'Annulé':p.net<0?'Perdu':'Gagné'} ${p.net<0?'−':'+'}${prix(Math.abs(p.net))}`);
+  t.append(el('small',`${NAME[k]} disait ${p.cote.toUpperCase()} avec ${usd(p.mise)}${p.strat==='test'?' pour le test':''}${['oui','non'].includes(m.r)?`, la réponse est ${m.r.toUpperCase()}`:''}.${bi<0?'':' Voir le bilan'}`));
+  b.append(v,t);b.onclick=()=>{if(n>=0){show(n,true);$('n-t').scrollIntoView({block:'center',behavior:still?'auto':'smooth'})}};$('verdict').replaceChildren(b);
+}
+function lignes(){ // les autres marchés
+  const l=Object.values(mk).filter(m=>m.r||!ALL.some(k=>m[k]?.mise&&m[k].net===undefined)),clos=m=>Math.max(...ALL.map(k=>m[k]?.clos??-1)),finis=l.filter(m=>m.r).sort((a,b)=>clos(b)-clos(a)),ouv=l.filter(m=>!m.r).sort((a,b)=>(a.fin?ms(a.fin):1/0)-(b.fin?ms(b.fin):1/0));
+  $('rows').replaceChildren(...[['En attente',ouv],['Terminés',finis]].flatMap(([t,ms])=>ms.length?[el('h3',`${t} (${ms.length})`),...replier(t,5,t==='Terminés'?'terminés':'pronostics',ms.map(ligne),lignes)]:[]));
+}
+function juste(m,p){ // true bon, false raté, null si on ne peut pas trancher (en cours, annulé, 50 % pile)
+  if(!p||p.net===undefined||m.r==='annule')return null;
+  return p.mise?(p.net?p.net>0:null):p.p===50?null:p.p>50===(m.r==='oui');
+}
+function icone(ok){
+  if(ok===null)return[];
+  const i=el('i',ok?'✓':'✕',ok?'ok':'ko');i.setAttribute('role','img');i.title=ok?'Bon':'Raté';i.setAttribute('aria-label',i.title);return[i];
+}
+function ligne(m){{
+    const r=el('div','','bet');r.append(el('div',m.q),el('div',m.r?(m.r==='annule'?'Annulé':'Fini : '+m.r.toUpperCase()):m.fin?'Fin le '+jour(ms(m.fin)):'En cours','st'));
+    for(const k of ALL){const p=m[k],d=el('div');if(k==='equipe'&&!p)continue;d.append(el('span',NAME[k]),...icone(juste(m,p)));
+      if(!p)d.append(' ne joue pas');else if(!p.mise)d.append(` estime le OUI à ${p.p}\u00a0%`,el('b','sans mise'));else{d.append(` ${p.cote.toUpperCase()} à ${p.prix.toFixed(2).replace('.',',')}\u00a0$`);d.append(el('b',p.net!==undefined?gain(p.net)+(p.vendu?', vendu':''):usd(p.mise)+' en jeu',p.net<0?'lost':''))}r.append(d)}
+    r.append(...avis(m));return r}
+}
+function show(n,byUser){
+  if(byUser)epingle={n,fin:Date.now()+45000};else if(Date.now()<epingle.fin)n=epingle.n; // une note choisie reste ouverte 45 s
+  open=n;
+  const N=fin?fin[2]:notes,o=N[n];if(!o){$('n-t').textContent='Aucune note';$('n-c').textContent=$('n-b').textContent='';$('links').replaceChildren();return}$('n-t').textContent=o.t;$('n-c').textContent=o.c;
+  $('n-b').textContent=`${NAME[o.qui]}, ${o.type}`;
+  $('links').replaceChildren(...o.l.flatMap(t=>{const k=N.findIndex(x=>(x.id??x.t)===t);if(k<0)return[];const b=el('button',N[k].t);b.onclick=()=>show(k,true);return[b]}));
+  document.querySelectorAll('.log [data-n]').forEach(b=>+b.dataset.n===n?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
+}
+function reset(){notes=[];mk={};ai={};for(const k of ALL)ai[k]={acc:{},vu:fin?.[0][k].vu};document.querySelectorAll('.log').forEach(l=>l.replaceChildren());for(at=0;at<START;at++)apply(at);render()}
+function next(){
+  typed.textContent=full;if(at>=EVENTS.length)return fin?attendre():reset();
+apply(at++);render()}
+function source(real,neufs=0){
+  if(!real){const h={budget:7,btc:51,elec:1.2,eth:122,taux:219};for(const e of DEMO)if(e.pari){e.pari.fin=new Date(Date.now()+h[e.pari.id]*36e5).toISOString();if(e.pari.mise)e.pari.oui=e.pari.cote==='oui'?e.pari.prix:1-e.pari.prix}}
+  epingle.fin=0;EVENTS=real?live:DEMO;fin=null;repos=false;if(real){START=live.length;reset();fin=[ai,mk,notes]}START=real?live.length-neufs:12;$('play').hidden=$('next').hidden=real;$('col').hidden=!real||!$('col-d').textContent;$('mode').hidden=!live;$('mode').textContent=real?'Voir la démo':'Voir le vrai coffre';
+  if(!real)$('src').textContent='Démonstration : dialogues, marchés et montants inventés.';reset();if(real)neufs?next():attendre();
+}
+$('mode').onclick=()=>source(EVENTS===DEMO);
+function attendre(){ // vrai coffre : le dernier message reste affiché jusqu'au suivant, les IA restent éveillées
+  repos=true;clock=0;dur=1/0;typed.textContent=full;cur={qui:cur.qui,type:'veille',texte:''};
+  for(const k of KS)$('t-'+k).classList.remove('live');
+}
+function setPlay(v){playing=v;$('play').textContent=v?'Pause':'Reprendre'}
+$('play').onclick=()=>setPlay(!playing);$('next').onclick=next;
+
+
+/* ---------- scène en caractères ---------- */
+const cv=$('cv'),g=cv.getContext('2d'),FONT='"Sometype Mono",ui-monospace,Consolas,monospace';
+const RAMP={claude:' .,:;+*oO#@@',gpt:' .-~=xzX$%&&',v:' .:-=+*#%'};
+let W,H,cw,ch,cx,cy,base,small,home,spots=[];
+const body={claude:{r:1,fall:0,x:0},gpt:{r:1,fall:0,x:0}};
+const hash=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};
+const mix=(h,k)=>'#'+[1,3,5].map(i=>Math.max(0,Math.min(255,Math.round(k>1?parseInt(h.substr(i,2),16)+(255-parseInt(h.substr(i,2),16))*(k-1):parseInt(h.substr(i,2),16)*k))).toString(16).padStart(2,'0')).join('');
+const TONE={};for(const k of[...ALL,'v'])TONE[k]=[.38,.55,.75,1,1.45].map(m=>mix(k==='v'?'#8f6bff':COL[k],m));
+function glyphs(){const b={};return{put(c,x,y,f){if(c!==' ')(b[f]??=[]).push(c,x,y)},flush(){for(const f in b){g.fillStyle=f;const a=b[f];for(let i=0;i<a.length;i+=3)g.fillText(a[i],a[i+1],a[i+2])}}}}
+
+function ball(k,t,dt){
+  const a=ai[k],b=body[k],zz=!a.vu,me=!repos&&cur.qui===k,u=clock/dur,d=k==='claude'?1:-1,m=cur.issue&&(!cur.issue.pour||cur.issue.pour===k)&&mk[cur.issue.id][k],sold=me&&cur.vente&&mk[cur.vente.id][k],won=(m&&m.net>0)||(sold&&sold.net>0),lost=m&&m.net<0;
+  const want=Math.max(.72,Math.min(1.2,.7+.3*(a.strat?total(k)/CAP:1))),ease=still?1:Math.min(1,dt*3);b.r+=(want-b.r)*ease;
+  b.fall+=still?(a.dead?1:0)-b.fall:Math.max(-dt*.8,Math.min(dt*.6,(a.dead?1:0)-b.fall));
+  const r=base*b.r,floor=H-16,lean=me&&!repos&&!a.dead&&cur.type!=='résultat'?d*base*.16:0;b.x+=(lean-b.x)*ease;
+  let x=home[k]+b.x,y=cy+base*.1;
+  if(!still&&!a.dead){y+=Math.sin(t*1.6+d)*4;if(won)y-=Math.abs(Math.sin(t*6))*18*Math.max(0,1-u);if(lost)x+=Math.sin(t*38)*5*Math.max(0,1-u*2.5)}
+  y=Math.min(y,floor-r);b.cx=x;b.cy=y;b.R=r;
+  const G=glyphs(),ramp=RAMP[k],rot=still?0:t*.35*d;
+  g.fillStyle='#1b1428';g.beginPath();g.ellipse(x,floor,r*.8,6,0,0,7);g.fill();
+  for(let i=Math.floor(-r/cw);i<=r/cw;i++)for(let j=Math.floor(-r/ch);j<=r/ch;j++){
+    const X=i*cw/r,Y=j*ch/r,q=X*X+Y*Y;if(q>1)continue;
+    const Z=Math.sqrt(1-q),lon=Math.atan2(X,Z)+rot,band=Math.sin(lon*6+Math.sin(Y*5+(d>0?0:lon*3))*1.6);
+    let l=Math.max(0,-X*.45*d*-1-Y*.62+Z*.64)*.82+.14+band*.09;if(q>.86)l+=.1;
+    const h=hash(i,j),f=Math.max(0,Math.min(1,b.fall*1.7-h*.7)),e=f*f*(3-2*f);
+    const px=x+i*cw+(hash(j,i)-.5)*r*1.1*e,py=y+j*ch+(floor-4-hash(i+9,j)*r*.32*(1-Math.abs(X))-(y+j*ch))*e;
+    l=Math.max(.09,Math.min(.99,l*(1-.5*e)));G.put(ramp[l*ramp.length|0],px,py,TONE[k][zz?Math.min(1,l*3|0):Math.min(4,l*5|0)]);
+  }
+  G.flush();
+  // yeux nets, pour qu'on lise l'humeur
+  const ey=y-r*.12+(floor-r*.3-y+r*.12)*b.fall,ex=x+d*r*.1,er=r*.23,other=k==='claude'?'gpt':'claude';
+  const blink=zz||!still&&(t*.9+d)%4.1<.13;
+  let lx=d*.45,ly=.05;if(repos){lx=Math.sin(t*.5+d)*.5;ly=Math.sin(t*.37+d*2)*.25}else if(cur.type==='lecture'&&me||cur.note&&me&&u<.5){lx=d*.4;ly=.35}else if(ai[other].dead){ly=.5}else if(!me&&cur.type==='message')lx=d*.5;
+  for(const o of[-1,1]){const X=ex+o*r*.33;
+    if(b.fall>.35){g.strokeStyle=mix(COL[k],1.5);g.lineWidth=Math.max(3,r*.06);g.lineCap='round';g.beginPath();g.moveTo(X-er*.6,ey-er*.6);g.lineTo(X+er*.6,ey+er*.6);g.moveTo(X+er*.6,ey-er*.6);g.lineTo(X-er*.6,ey+er*.6);g.stroke();continue}
+    g.fillStyle='#0e0b14';g.beginPath();g.ellipse(X,ey,er+3,(blink?2:er*1.2)+3,0,0,7);g.fill();
+    g.fillStyle='#fbf7ff';g.beginPath();g.ellipse(X,ey,er,blink?2:er*1.2,0,0,7);g.fill();if(blink)continue;
+    g.fillStyle='#150f20';g.beginPath();g.arc(X+lx*er*.8,ey+ly*er,er*.52,0,7);g.fill();
+    g.fillStyle='#fff';g.beginPath();g.arc(X+lx*er*.8-er*.16,ey+ly*er-er*.2,er*.15,0,7);g.fill();
+    if(cur.type==='erreur'&&me||lost){g.fillStyle=TONE[k][2];g.beginPath();g.moveTo(X-er*1.3,ey-er*1.5);g.lineTo(X+er*1.3,ey-er*1.5);g.lineTo(X+er*1.3,ey-er*(o>0?.1:.9));g.lineTo(X-er*1.3,ey-er*(o>0?.9:.1));g.fill()}
+    if(won){g.save();g.beginPath();g.ellipse(X,ey,er+3,er*1.2+3,0,0,7);g.clip();g.fillStyle=TONE[k][3];g.beginPath();g.ellipse(X,ey+er*1.3,er*1.4,er*.95,0,0,7);g.fill();g.restore()}
+  }
+}
+function sleep(t){for(const k of KS)if(!ai[k].vu){const b=body[k];g.fillStyle=COL[k];for(let i=0;i<3;i++){const q=still?i/3+.2:(t*.25+i/3)%1;g.globalAlpha=Math.sin(q*3.14);g.font=`700 ${(small?11:15)+q*12}px ${FONT}`;g.fillText('z',b.cx+b.R*(.45+q*.45),b.cy-b.R*(.8+q*.45))}g.globalAlpha=1;g.font=`700 ${ch}px ${FONT}`}}
+// événement → ce qui se joue : le ticket d'abord, puis la note vers le coffre
+const lag=()=>cur.pari?2:0,vaultAct=()=>cur.type==='lecture'?'lecture':cur.note&&cur.type!=='message'?'écriture':'';
+const flash=()=>{const a=vaultAct(),q=clock-(a==='lecture'?.1:lag()+1.15);return still||!a||q<0||q>1.4?0:1-q/1.4};
+const ez=q=>{q=Math.max(0,Math.min(1,q));return q*q*(3-2*q)};
+const txt=(s,x,y,n,f,w=700)=>{g.font=`${w} ${n}px ${FONT}`;g.fillStyle=f;g.fillText(s,x,y)};
+function sheet(x,y,z,a,f){g.save();g.translate(x,y);g.rotate(a);g.scale(z,z);g.fillStyle='#f3eeff';g.beginPath();g.moveTo(-20,-26);g.lineTo(9,-26);g.lineTo(20,-15);g.lineTo(20,26);g.lineTo(-20,26);g.fill();g.fillStyle='#b9a6ea';g.beginPath();g.moveTo(9,-26);g.lineTo(9,-15);g.lineTo(20,-15);g.fill();g.fillStyle=f;g.fillRect(-14,-17,17,4);g.fillStyle='#8a78b8';[24,28,20,26].forEach((w,i)=>g.fillRect(-14,-8+i*7,w,2.5));g.restore()}
+function obsidian(){
+  const act=vaultAct(),k=cur.qui,b=body[k]||{cx,cy},f=flash(),y=cy-(small?base*.8:base*.92)*1.4-14,on=act&&clock>(act==='lecture'?0:lag())&&clock<lag()+3;
+  txt(on?(act==='lecture'?'obsidian : note lue':'obsidian : note écrite'):'obsidian',cx,y,small?12:14,on?'#fff':'#a98bff');
+  if(!act||still)return;
+  if(f){const q=1-f;for(let r=0;r<2;r++){const R=base*(.7+q*1.1-r*.25);if(R<base*.7)continue;g.globalAlpha=f;for(let i=0;i<26;i++){const a=i/26*6.283+r;txt('+',cx+Math.cos(a)*R,cy+Math.sin(a)*R*.95,small?11:15,i%2?'#e2d6ff':COL[k])}}g.globalAlpha=1}
+  const z=small?.62:1,d=Math.sign(b.cx-cx)||1;
+  if(act==='lecture'){ // la feuille sort du cristal et reste devant l'IA pendant qu'elle lit
+    const q=ez((clock-.3)/1),o=ez((dur-clock)/.4),X=b.cx-d*b.R*.98,Y=b.cy+b.R*.35;
+    if(clock>.3&&o>0){g.globalAlpha=.22*o*q;g.fillStyle='#a98bff';g.beginPath();g.moveTo(cx,cy);g.lineTo(X,Y-34*z);g.lineTo(X,Y+34*z);g.fill();g.globalAlpha=o;sheet(cx+(X-cx)*q,cy+(Y-cy)*q-Math.sin(q*3.14)*base*.4,z*(.4+q*.8),-d*.12*q,COL[k]);g.globalAlpha=1}
+  }else{ // la feuille part de l'IA et disparaît dans le cristal
+    const c=clock-lag(),q=ez(c/1.25);if(c>0&&c<1.3){for(let i=5;i>0;i--){const p=ez((c-i*.06)/1.25);g.globalAlpha=.12*(6-i);txt('#*+=-.'[i],b.cx+(cx-b.cx)*p,b.cy+(cy-b.cy)*p-Math.sin(p*3.14)*base*.75,16,COL[k])}g.globalAlpha=1;sheet(b.cx+(cx-b.cx)*q,b.cy+(cy-b.cy)*q-Math.sin(q*3.14)*base*.75,z*(1.25-q*.85),d*q*-.5,COL[k])}
+  }
+}
+function ticket(k,p,mode){ // mode : pris, gagné, perdu, vendu, annulé
+  const b=body[k],d=k==='claude'?1:-1,z=small?.68:1,w=132*z,h=60*z,edge=cx-d*base*.62,x0=(b.cx+d*b.R+edge)/2,x=small?b.cx+d*b.R*.75:x0,y=b.cy+(small?b.R*.55:0),c=still?9:clock,coins=(a,o,t0,n)=>{if(still)return;for(let i=0;i<n;i++){const q=(c-t0-i*.07)/.7;if(q>0&&q<1)txt('$',a[0]+(o[0]-a[0])*ez(q)+Math.sin(i*2)*8*z,a[1]+(o[1]-a[1])*ez(q)-Math.sin(q*3.14)*base*.55,18*z+2,'#fff')}};
+  const n=Math.max(4,Math.min(16,Math.round(p.mise/30))),end=still?1:ez((dur-c)/.35),pop=ez(c/.35),lost=mode==='perdu',done=c>.8,fall=lost&&!still?Math.max(0,c-1.3):0,tint=lost&&done?'#ff7486':mode==='pris'&&p.mise?'#ffd84d':COL[k];
+  if(p.mise&&mode==='pris')coins([b.cx,b.cy],[x,y],.25,n);
+  if(p.mise&&mode!=='pris'&&!lost)coins([x,y],[b.cx,b.cy],1.2,Math.min(16,n+4));
+  if(fall<1.6){
+    g.save();g.globalAlpha=end*(fall?Math.max(0,1-fall/1.4):1);
+    for(const half of fall?[-1,1]:[0]){ // un ticket perdant se déchire en deux
+      g.save();g.translate(x+half*fall*26*z,y+fall*fall*70);g.rotate(half*fall*.5);g.scale(pop,pop);
+      if(half){g.beginPath();g.rect(half<0?-w:0,-h,w,h*2);g.clip()}
+      g.fillStyle='#0e0b14';g.strokeStyle=tint;g.lineWidth=2;g.setLineDash(p.mise?[]:[5,4]);g.beginPath();g.roundRect(-w/2,-h/2,w,h,8*z);g.fill();g.stroke();g.setLineDash([2,4]);g.lineWidth=1;g.beginPath();g.moveTo(-w/2+8*z,4*z);g.lineTo(w/2-8*z,4*z);g.stroke();g.setLineDash([]);
+      txt(p.mise?`${p.cote.toUpperCase()} à ${p.prix.toFixed(2).replace('.',',')} $`:`OUI : ${p.p} %`,0,-12*z,15*z,'#fff');txt(p.mise?usd(p.mise):'sans mise',0,17*z,14*z,'#cfc6dc');
+      g.restore();
+    }
+    g.restore();
+  }
+  const stamp=mode==='pris'?'EN JEU':mode.toUpperCase(),t0=mode==='pris'?1.35:.8;
+  if(c>t0&&!fall&&(p.mise||mode!=='pris')){const q=still?1:ez((c-t0)/.18);g.save();g.globalAlpha=q*end;g.translate(x,y+h*.5+4*z);g.rotate(-.09);g.scale(2.2-q*1.2,2.2-q*1.2);g.font=`700 ${15*z}px ${FONT}`;const m=g.measureText(stamp).width+16*z;g.fillStyle=tint;g.beginPath();g.roundRect(-m/2,-11*z,m,22*z,4);g.fill();txt(stamp,0,1,15*z,'#0e0b14');g.restore()}
+  if(mode==='pris'||!p.mise)return;
+  const q=still?.3:(c-1.5)/2.2;if(q>0&&q<1){g.globalAlpha=Math.min(1,(1-q)*2);g.lineWidth=5;g.strokeStyle='#0e0b14';g.lineJoin='round';g.font=`700 ${small?20:30}px ${FONT}`;const Y=b.cy+b.R*(.62+(lost?q*.3:-q*.3));g.strokeText(gain(p.net),b.cx,Y);g.fillStyle=lost?'#ff7486':'#fff';g.fillText(gain(p.net),b.cx,Y);g.globalAlpha=1}
+}
+function trades(){
+  const i=cur.pari||cur.issue||cur.vente;if(!i)return;
+  for(const k of KS){const p=mk[i.id][k];if(!p||(cur.issue?cur.issue.pour&&cur.issue.pour!==k:k!==cur.qui))continue;
+    if(cur.issue&&p.vendu)continue;ticket(k,p,cur.pari?'pris':cur.vente?'vendu':cur.issue.r==='annule'?'annulé':!p.mise?((p.p>=50)===(cur.issue.r==='oui')?'bien vu':'raté'):p.net>0?'gagné':'perdu')}
+}
+function vault(t){
+  const G=glyphs(),R=small?base*.8:base*.92,yaw=still?.4:t*.4,P=[],fl=flash();
+  for(let i=0;i<6;i++){const a=yaw+i*Math.PI/3;for(const s of[1,-1]){const n=[Math.cos(a)*.93,s*-.43,Math.sin(a)*.93];P.push([...n,.6])}}
+  for(let i=Math.floor(-R*.7/cw);i<=R*.7/cw;i++)for(let j=Math.floor(-R*1.5/ch);j<=R*1.5/ch;j++){
+    const X=i*cw/R,Y=j*ch/R;let zn=-9,zf=9,N=null;
+    for(const p of P){const s=p[3]-p[0]*X-p[1]*Y;if(Math.abs(p[2])<1e-4){if(s<0)zn=99;continue}const z=s/p[2];if(p[2]>0){if(z<zf){zf=z;N=p}}else if(z>zn)zn=z}
+    if(zn>=zf||!N)continue;
+    let l=Math.max(0,-N[0]*.6-N[1]*.5+N[2]*.55)*.75+.12;if(zf-zn<.16)l=.85;
+    G.put(RAMP.v[Math.min(.99,l)*RAMP.v.length|0],cx+i*cw,cy+j*ch,TONE.v[Math.min(4,l*4+fl*2.5|0)]);
+  }
+  G.flush();
+  const O=small?base*.98:base*1.45;
+  spots=notes.map((o,i)=>{const n=Math.max(18,notes.length),y=1-(i*7%n+.5)/n*2,q=Math.sqrt(1-y*y),a=i*2.4+yaw*.6;return{x:cx+Math.cos(a)*q*O,y:cy+y*O*.86,z:Math.sin(a)*q}});
+  notes.forEach((o,i)=>o.l.forEach(l=>{const k=notes.findIndex(x=>(x.id??x.t)===l);if(k<0)return;const on=i===open||k===open;g.strokeStyle=on?'#e6dcff':'#6a51b8';g.lineWidth=on?1.5:1;g.setLineDash(on?[]:[2,5]);g.beginPath();g.moveTo(spots[i].x,spots[i].y);g.lineTo(spots[k].x,spots[k].y);g.stroke()}));g.setLineDash([]);
+  notes.forEach((o,i)=>{const s=spots[i],q=i===open?6:s.z>0?4:3;if(i===open){g.fillStyle='#fff';g.fillRect(s.x-q-2,s.y-q-2,q*2+4,q*2+4)}g.fillStyle=s.z>0||i===open?COL[o.qui]:TONE[o.qui][2];g.fillRect(s.x-q,s.y-q,q*2,q*2)});
+}
+function stream(t){ // une conversation : les lettres passent d'une IA à l'autre
+  if(still||cur.qui==='equipe'||cur.type!=='message')return;const k=cur.qui,o=k==='claude'?'gpt':'claude',a=body[k],b=body[o];
+  g.font='700 16px '+FONT;g.fillStyle='#fff';
+  [...cur.texte].slice(0,34).forEach((c,i)=>{const q=(clock-.25-i*.055)/1.1;if(q<=0||q>=1)return;const e=ez(q);g.globalAlpha=Math.min(1,Math.sin(q*3.14)*1.8);g.fillText(c,a.cx+(b.cx-a.cx)*e,a.cy+(b.cy-a.cy)*e-Math.sin(q*3.14)*base*1.25+Math.sin(i+t*3)*3)});
+  g.globalAlpha=1;
+}
+function frame(t,dt){
+  g.clearRect(0,0,W,H);g.textAlign='center';g.textBaseline='middle';g.font=`700 ${ch}px ${FONT}`;
+  vault(t);ball('claude',t,dt);ball('gpt',t,dt);stream(t);sleep(t);trades();obsidian();
+  const box=$('say'),bw=box.offsetWidth,x=home[cur.qui],l=Math.max(16,Math.min(W-bw-16,x-bw/2));
+  box.style.left=l+'px';box.style.setProperty('--tip',Math.max(20,Math.min(bw-20,x-l))+'px');
+}
+function size(){
+  W=$('scene').clientWidth;H=$('scene').clientHeight;small=W<600;const q=Math.min(2,devicePixelRatio||1);
+  cv.width=W*q;cv.height=H*q;cv.style.width=W+'px';cv.style.height=H+'px';g.setTransform(q,0,0,q,0,0);
+  base=small?W*.155:Math.min(112,W*.125);cw=small?5:6.5;ch=small?8:10.5;cx=W/2;cy=H*(small?.7:.65);
+  const o=small?W*.19:W/2-Math.min(W*.3,560);home={claude:o,gpt:W-o,equipe:cx};frame(last,0);
+}
+cv.onclick=e=>{const b=cv.getBoundingClientRect();let best=-1,m=20;spots.forEach((s,i)=>{const q=Math.hypot(s.x-e.clientX+b.left,s.y-e.clientY+b.top);if(q<m){m=q;best=i}});if(best>=0)show(best,true)};
+let last=0,prev=0,drawn=0;
+source(false);
+// le vrai coffre remplace la démo dès que la base répond
+function observes(c){ // la collecte sans pari, faite par collecte.py
+  if(!c)return;obs=c.vus;$('col').hidden=!!live&&EVENTS===DEMO;
+  const FR={sports:'sport',weather:'météo',crypto:'crypto',politics:'politique',economics:'économie',finance:'finance',culture:'culture',tech:'tech',esports:'e-sport',mentions:'mentions'},bloc=(n,t)=>{const s=el('span');s.append(el('b',n.toLocaleString('fr-FR')),t);return s};
+  $('col-n').replaceChildren(bloc(c.vus,'marchés suivis'),bloc(c.fins.filter(f=>ms(f)-Date.now()<864e5).length,'résultats attendus sous 24 h'),bloc(c.finis,'résultats notés'));
+  $('col-d').textContent=c.domaines.map(([d,n])=>`${FR[d]??d} ${n}`).join(', ');
+  const liste=()=>{const l=(c.liste??[]).filter(m=>ms(m.fin)>Date.now());$('col-l').replaceChildren(...l.length?[el('h3','Les prochains'),...replier('col',5,'marchés',l.map(m=>{const r=el('div','','bet');r.append(el('div',m.q),el('div','Prévu le '+jour(m.fin),'st'),...avis(m));return r}),liste)]:[])};liste();
+}
+function recevoir(m,d,c){
+  observes(c);maj=m;if(!d.length||JSON.stringify(d)===JSON.stringify(recu))return;
+  const was=EVENTS!==DEMO||!live,cle=e=>[e.qui,e.type,e.note?.id,e.texte].join('|'),vus=live&&new Set(live.map(cle)),neufs=vus?d.filter(e=>!vus.has(cle(e))):[];
+  live=[...d.filter(e=>!neufs.includes(e)),...neufs];recu=d;if(was)source(true,neufs.length)}
+self.claude?.use?.('db').then(db=>db?.collection('coffre').onSnapshot(q=>recevoir(q.docs.map(x=>x.data().maj).sort().pop(),[...q.docs].sort((a,b)=>a.id<b.id?-1:1).flatMap(x=>x.data().events),q.docs.map(x=>x.data().collecte).find(Boolean)),e=>console.error(e))).catch(e=>console.error(e));
+if(location.protocol==='file:'||location.hostname.endsWith('.github.io')){ // sur le PC ou GitHub Pages : donnees.js est à côté de la page
+  self.donnees=x=>{recevoir(x.maj,x.events,x.collecte);direct()};
+  const charger=()=>{const s=document.createElement('script');s.src='donnees.js?'+Date.now();s.onload=s.onerror=()=>s.remove();document.head.append(s)};
+  charger();setInterval(charger,60000);setInterval(direct,30000);
+}
+const ro=new ResizeObserver(size);ro.observe($('scene'));size();
+requestAnimationFrame(function loop(ms){
+  const t=ms/1000,dt=Math.min(.1,t-prev);prev=t;
+  if(playing||fin){clock+=dt;if(!still)typed.textContent=full.slice(0,Math.ceil(clock*55));if(clock>dur)next()}
+  if(t-drawn>.038){const s=Math.min(.1,t-drawn);last+=s;frame(last,s);drawn=t}
+  requestAnimationFrame(loop)});
+}
+</script></body></html>
