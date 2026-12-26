@@ -52,9 +52,9 @@ header p{color:var(--soft);font-size:14px;margin-top:2px}
 mark{white-space:nowrap;background:var(--bet);color:#1b150a;border-radius:6px;padding:2px 7px;font-weight:600}
 #scene{position:relative;height:560px;margin-top:20px;overflow:hidden;background:radial-gradient(ellipse 46% 60% at 50% 62%,#20173a,transparent)}
 canvas{display:block}
-#say{position:absolute;top:24px;width:min(400px,calc(100% - 32px));padding:16px 20px;border-radius:20px;background:var(--up);line-height:1.5}
-#say::after{content:"";position:absolute;left:var(--tip);bottom:-6px;width:14px;height:14px;margin-left:-7px;background:var(--up);border-radius:3px;transform:rotate(45deg)}
-#say b{color:var(--c);display:block;font:700 15px/1.5 var(--mono)}#say small{float:right;font-size:13px;line-height:1.5;color:var(--soft)}
+.dit{--fond:var(--up);position:absolute;top:24px;width:min(400px,calc(50% - 24px));padding:16px 20px;border-radius:20px;background:var(--fond);line-height:1.5}#avant{--fond:var(--pan);color:#c9bfd9}
+.dit::after{content:"";position:absolute;left:var(--tip);bottom:-6px;width:14px;height:14px;margin-left:-7px;background:var(--fond);border-radius:3px;transform:rotate(45deg)}
+.dit b{color:var(--c);display:block;font:700 15px/1.5 var(--mono)}.dit small{float:right;font-size:13px;line-height:1.5;color:var(--soft)}
 main{padding:28px var(--side) 88px}
 .desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:20px}
 .desk>*{height:440px;display:flex;flex-direction:column;border-radius:22px;background:var(--pan)}
@@ -78,14 +78,14 @@ main{padding:28px var(--side) 88px}
 #acct{padding-top:64px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px 40px}#acct h2{grid-column:1/-1}
 #acct h3{margin:8px 0 6px;font:700 17px/1.4 var(--mono);color:var(--c)}#acct p{color:var(--soft)}
 @media(max-width:900px){#hud{grid-template-columns:repeat(2,minmax(0,1fr))}#mid{grid-column:1/-1;order:-1}.desk{grid-template-columns:repeat(2,minmax(0,1fr))}.note{grid-column:1/-1;order:-1;height:400px!important}.desk>.term{height:360px}.bet{grid-template-columns:repeat(2,minmax(0,1fr))}.bet>:first-child,.bet .st{grid-column:1/-1}}
-@media(max-width:600px){:root{--side:18px}header{padding-block:18px}#hud{gap:28px 16px;padding-top:12px}#hud .cap{font-size:32px}#hud .pnl b{font-size:15px}#clock{font-size:50px}#live{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-top:32px}#live button{flex:0 0 90%;scroll-snap-align:center;padding:20px 20px 24px}#live [data-fin]{font-size:22px}#scene{height:430px}#say{top:12px;padding:12px 16px;font-size:15px}.desk{grid-template-columns:minmax(0,1fr)}.note{padding:24px 22px 16px}.desk>.term{height:330px}}
+@media(max-width:600px){:root{--side:18px}header{padding-block:18px}#hud{gap:28px 16px;padding-top:12px}#hud .cap{font-size:32px}#hud .pnl b{font-size:15px}#clock{font-size:50px}#live{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-top:32px}#live button{flex:0 0 90%;scroll-snap-align:center;padding:20px 20px 24px}#live [data-fin]{font-size:22px}#scene{height:520px}.dit{top:12px;width:calc(100% - 32px);padding:12px 16px;font-size:15px}#avant::after{display:none}.desk{grid-template-columns:minmax(0,1fr)}.note{padding:24px 22px 16px}.desk>.term{height:330px}}
 </style></head><body>
 <header><div><h1>Second cerveau</h1><p id="src">Ouverture du coffre…</p></div>
 <div class="ctl"><button id="play">Pause</button><button id="next">Suivant</button><button id="mode" hidden></button></div></header>
 <div id="hud"><section class="claude" id="h-claude"></section><div id="mid"><time id="clock"></time><p id="count"></p><section class="equipe" id="h-equipe" hidden></section></div><section class="gpt" id="h-gpt"></section></div>
 <section id="verdict" aria-label="Dernier verdict"></section>
 <section id="live" aria-label="Paris en cours"></section>
-<div id="scene"><canvas id="cv" role="img" aria-label="Claude et ChatGPT, deux boules avec des yeux faites de caractères, de part et d'autre du cristal qui contient leurs notes."></canvas><div id="say"></div></div>
+<div id="scene"><canvas id="cv" role="img" aria-label="Claude et ChatGPT, deux boules avec des yeux faites de caractères, de part et d'autre du cristal qui contient leurs notes."></canvas><div id="avant" class="dit" hidden></div><div id="say" class="dit"></div></div>
 <main>
 <div class="desk">
 <section class="term claude" id="t-claude"><h2>claude@coffre</h2><div class="log" tabindex="0" aria-label="Journal de Claude"></div></section>
@@ -215,6 +215,10 @@ async function direct(){
   }));
   if(!neuf||fin!==de)return;const rejoue=[ai,mk];[ai,mk]=fin;lignes();actifs();[ai,mk]=rejoue;
 }
+function bulle(b,e){
+  b.className='dit '+e.qui;b.replaceChildren(el('b',NAME[e.qui]),...riche(e));
+  if(fin){const d=el('small');d.dataset.depuis=+new Date(e.quand);b.prepend(d)}
+}
 function render(){
   const rejoue=[ai,mk];if(fin)[ai,mk]=fin;
   $('acct').replaceChildren(el('h2','Comptes'));
@@ -226,7 +230,8 @@ function render(){
     if(c){const q=el('div','',k);q.append(el('h3',NAME[k]),...[`Stratégie « ${a.strat} », vie ${vie}.`,...pl.detail].map(x=>el('p',x)));$('acct').append(q)}
   }
   const s=$('say');
-  s.className=cur.qui;s.replaceChildren(el('b',NAME[cur.qui]),...riche(cur));if(fin)$('src').textContent=`Argent fictif, chiffres du ${jour(maj)}`;if(fin){const d=el('small');d.dataset.depuis=+new Date(cur.quand);s.prepend(d);tick()}
+  bulle(s,cur);if(fin)$('src').textContent=`Argent fictif, chiffres du ${jour(maj)}`;
+  const autre=EVENTS.slice(0,at).findLast(e=>KS.includes(e.qui)&&e.qui!==cur.qui);$('avant').hidden=!autre||cur.qui==='equipe';if(autre)bulle($('avant'),autre);tick();
   verdict();lignes();actifs();[ai,mk]=rejoue;show(open);
 }
 const deplie={};
@@ -401,8 +406,12 @@ function stream(t){ // une conversation : les lettres passent d'une IA à l'autr
 function frame(t,dt){
   g.clearRect(0,0,W,H);g.textAlign='center';g.textBaseline='middle';g.font=`700 ${ch}px ${FONT}`;
   vault(t);ball('claude',t,dt);ball('gpt',t,dt);stream(t);sleep(t);trades();obsidian();
-  const box=$('say'),bw=box.offsetWidth,x=home[cur.qui],l=Math.max(16,Math.min(W-bw-16,x-bw/2));
-  box.style.left=l+'px';box.style.setProperty('--tip',Math.max(20,Math.min(bw-20,x-l))+'px');
+  const av=$('avant');
+  for(const[box,k]of[[av,cur.qui==='claude'?'gpt':'claude'],[$('say'),cur.qui]]){
+    const bw=box.offsetWidth,x=home[k],l=Math.max(16,Math.min(W-bw-16,x-bw/2));
+    box.style.left=l+'px';box.style.setProperty('--tip',Math.max(20,Math.min(bw-20,x-l))+'px');
+  }
+  $('say').style.top=small&&!av.hidden?av.offsetTop+av.offsetHeight+10+'px':''; // téléphone : l'une sous l'autre, la plus récente en bas
 }
 function size(){
   W=$('scene').clientWidth;H=$('scene').clientHeight;small=W<600;const q=Math.min(2,devicePixelRatio||1);
