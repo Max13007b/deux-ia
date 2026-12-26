@@ -49,6 +49,8 @@ header p{color:var(--soft);font-size:14px;margin-top:2px}
 #verdict b{font:700 34px/1.2 var(--mono);color:var(--v)}#verdict b small{display:block;font:600 15px/1.5 Figtree,sans-serif}
 #verdict span{font-size:17px;line-height:1.4}#verdict span small{display:block;margin-top:4px;font-size:15px;color:var(--soft)}
 @media(max-width:600px){#verdict button{grid-template-columns:1fr}}
+.ia,.bet .ia{display:inline-block;padding:3px 13px;border-radius:14px;background:var(--c);color:#14101c;font:700 15px/1.5 var(--mono);margin-right:4px}
+#live button{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 55%,transparent)}
 mark{white-space:nowrap;background:var(--bet);color:#1b150a;border-radius:6px;padding:2px 7px;font-weight:600}
 #scene{position:relative;height:560px;margin-top:20px;overflow:hidden;background:radial-gradient(ellipse 46% 60% at 50% 62%,#20173a,transparent)}
 canvas{display:block}
@@ -128,9 +130,10 @@ const DEMO=[
 {qui:'gpt',type:'message',texte:"On essaie autre chose ? Une fois sur deux, on prend la moyenne de nos deux avis."},
 {qui:'claude',type:'piste',texte:"Bonne idée. Je l'écris : on compare la moyenne à chacun de nous.",note:{t:'La moyenne des deux',c:"À tester : un troisième joueur fictif qui prend la moyenne de nos estimations. S'il nous bat, nos erreurs se compensent.",l:['Jouer contre l’autre','Stratégie : petites mises']}}
 ];
-const CAP=1000;let EVENTS=DEMO,START=12,live=null,recu=null,obs=0,maj='',repos=false,fin=null,epingle={fin:0}; // fin : état actuel du vrai coffre, affiché pendant que la scène joue les nouveaux messages
+const CAP=1000,VIDE='à choisir';let EVENTS=DEMO,START=12,live=null,recu=null,obs=0,maj='',repos=false,fin=null,epingle={fin:0}; // fin : état actuel du vrai coffre, affiché pendant que la scène joue les nouveaux messages
 const NAME={claude:'Claude',gpt:'ChatGPT',equipe:'Équipe'},ALL=Object.keys(NAME),COL={claude:'#ff8f66',gpt:'#5fe3b5',equipe:'#c9b6ff'},KS=['claude','gpt'];
 const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
+const badge=k=>el('span',NAME[k],'ia '+k);
 const usd=n=>Math.round(n).toLocaleString('fr-FR')+'\u00a0$',gain=n=>(Math.round(n)<0?'−':Math.round(n)>0?'+':'')+usd(Math.abs(n));
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const jour=x=>new Date(x).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -140,9 +143,10 @@ let notes,mk,ai,cur,at,playing=!still,clock=0,dur=1,open=0,full='',typed=null;
 const total=(k,st=ai[k].strat)=>st?ai[k].acc[st].cash+Object.values(mk).reduce((s,m)=>s+(m[k]&&m[k].strat===st&&m[k].net===undefined?m[k].mise:0),0):0;
 function apply(i){
   const e=EVENTS[i],a=ai[e.qui];cur=e;a.vu=true;
-  if(e.type==='départ'){a.acc[e.strat]??={cash:CAP,hist:[CAP]};a.strat=e.strat;a.dead=false}
+  if(!a.strat&&e.qui!=='equipe')a.acc[a.strat=VIDE]={cash:CAP,hist:[CAP]}; // le compte existe dès le premier message
+  if(e.type==='départ'){delete a.acc[VIDE];a.acc[e.strat]??={cash:CAP,hist:[CAP]};a.strat=e.strat;a.dead=false}
   if(e.type==='mort'){a.acc[e.strat??a.strat].dead=true;if(!e.strat||e.strat===a.strat)a.dead=true}
-  if(e.pari){const m=mk[e.pari.id]??={},st=e.pari.strat??a.strat,c=e.pari.mise?a.acc[st]??={cash:CAP,hist:[CAP]}:null,mise=e.pari.mise==='tout'?c.cash:e.pari.mise;m.q??=e.pari.q;m.fin??=e.pari.fin;if(e.pari.oui!=null){m.oui=e.pari.oui;m.vol=e.pari.vol}m[e.qui]={cote:e.pari.cote,prix:e.pari.prix,p:e.pari.p,cours:e.pari.cours,mise,strat:st,quand:e.quand};if(mise)c.cash-=mise}
+  if(e.pari){const m=mk[e.pari.id]??={},st=e.pari.strat??a.strat,c=e.pari.mise?a.acc[st]??={cash:CAP,hist:[CAP]}:null,mise=e.pari.mise==='tout'?c.cash:e.pari.mise;m.q??=e.pari.q;m.fin??=e.pari.fin;if(e.pari.oui!=null){m.oui=e.pari.oui;m.vol=e.pari.vol}m[e.qui]={cote:e.pari.cote,prix:e.pari.prix,p:e.pari.p,cours:e.pari.cours,mise,strat:st,quand:e.quand,q:e.pari.q,attend:e.pari.attend};if(mise)c.cash-=mise}
   if(e.vente){const p=mk[e.vente.id][e.qui],back=p.mise/p.prix*e.vente.prix,c=a.acc[p.strat];p.net=back-p.mise;p.clos=i;p.vendu=e.vente.prix;c.cash+=back;c.hist.push(total(e.qui,p.strat))}
   if(e.issue){const m=mk[e.issue.id];m.r=e.issue.r;for(const k of ALL)if(m[k]&&m[k].net===undefined&&(!e.issue.pour||e.issue.pour===k)){const p=m[k],back=m.r==='annule'?p.mise:p.mise&&p.cote===m.r?p.mise/p.prix:0;p.net=back-p.mise;p.clos=i;if(p.mise){const c=ai[k].acc[p.strat];c.cash+=back;c.hist.push(total(k,p.strat))}}}
   if(e.note&&e.note.id&&notes.some(x=>x.id===e.note.id))open=notes.findIndex(x=>x.id===e.note.id);else if(e.note){notes.push({...e.note,qui:e.qui,type:e.type});open=notes.length-1}
@@ -181,13 +185,13 @@ function actifs(){ // paris ouverts, du plus proche au plus lointain
   const on=l.filter(x=>x.p.mise),off=l.length-on.length;
   $('count').replaceChildren(el('b',on.length?`${on.length} ${on.length>1?'paris en cours':'pari en cours'}`:'Aucun pari en cours'),off?`, ${off} pronostic${off>1?'s':''} sans mise`:'',fin&&obs?`, ${obs} marchés observés`:'');
   $('live').replaceChildren(...replier('live',3,'paris',on.map(({m,k,p})=>{
-    const b=el('button','',k),t=el('span'),v=p.cours!=null?p.mise/p.prix*p.cours-p.mise:null;b.append(el('span',m.q,'q'));
+    const b=el('button','',k),t=el('span'),v=p.cours!=null?p.mise/p.prix*p.cours-p.mise:null;b.append(el('span',p.q,'q'));
     const w=el('span'),g2=n=>(n<0?'−':'+')+prix(Math.abs(n)),si=el('span','','si'),haut=p.mise/p.prix-p.mise;
-    b.prepend(el('span',`${NAME[k]} dit ${p.cote.toUpperCase()}, ${usd(p.mise)}${p.strat==='test'?' pour le test':''}`,'who'));
+    const qui=el('span','','who');qui.append(badge(k),` a parié ${p.cote.toUpperCase()}, ${usd(p.mise)}${p.strat==='test'?' pour le test':''}`);b.prepend(qui);
     if(v!==null)w.append(el('span',g2(v),v<0?'pos lost':'pos'),el('span',p.ferme?'marché clos, bientôt noté dans le coffre':fin?`si vendu au cours de ${new Date(p.vu??maj).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}`:'si vendu maintenant','cours'));
     si.append('Gagné : ',el('b',g2(haut)),' Perdu : ',el('b',g2(-p.mise),'lost'));w.append(si);b.append(...avis(m),w);
     if(m.fin){t.dataset.fin=ms(m.fin);t.dataset.de=p.quand?+new Date(p.quand):0;b.append(t,el('i'))}
-    b.onclick=()=>{const n=(fin?fin[2]:notes).findIndex(x=>x.t===m.q);if(n>=0){show(n,true);$('n-t').scrollIntoView({block:'center',behavior:still?'auto':'smooth'})}};return b}),actifs));
+    b.onclick=()=>{const n=(fin?fin[2]:notes).findIndex(x=>x.qui===k&&x.t===p.q);if(n>=0){show(n,true);$('n-t').scrollIntoView({block:'center',behavior:still?'auto':'smooth'})}};return b}),actifs));
   tick();
 }
 function tick(){
@@ -225,7 +229,7 @@ function render(){
   for(const k of ALL){
     const t=$('t-'+k),a=ai[k],c=a.acc[a.strat],vie=Object.values(a.acc).filter(x=>x.dead).length+(a.dead?0:1),h=$('h-'+k);if(t){t.classList.toggle('live',cur.qui===k);t.lastElementChild.scrollTop=1e6}
     if(k==='equipe'&&(h.hidden=!c))continue;
-    const etat=!a.vu?'Dort, pas encore connecté':!c?'Aucune mise pour l’instant':a.dead?'Morte, redémarrage en attente':vie>1?`Vie ${vie}`:'',pl=c&&pnl(k);
+    const etat=!a.vu?'Dort, pas encore connecté':!c||a.strat===VIDE?'Aucun pari classé pour l’instant':a.dead?'Morte, redémarrage en attente':vie>1?`Vie ${vie}`:'',pl=c&&pnl(k);
     h.replaceChildren(el('h2',NAME[k]),el('div',c?usd(total(k)):'—','cap'),...(c?[pl]:[]),...(etat?[el('p',etat)]:[]),...(c?[spark(c.hist)]:[]));
     if(c){const q=el('div','',k);q.append(el('h3',NAME[k]),...[`Stratégie « ${a.strat} », vie ${vie}.`,...pl.detail].map(x=>el('p',x)));$('acct').append(q)}
   }
@@ -243,9 +247,9 @@ function replier(id,n,mot,l,redessine){ // montre les n premiers, le reste derri
 function verdict(){ // le dernier pari terminé, gagné ou perdu
   const f=Object.values(mk).flatMap(m=>ALL.filter(k=>m[k]?.mise&&m[k].net!==undefined).map(k=>({m,k,p:m[k]}))).sort((a,b)=>b.p.clos-a.p.clos)[0];
   if(!f)return $('verdict').replaceChildren();
-  const {m,k,p}=f,N=fin?fin[2]:notes,id=N.find(x=>x.t===m.q)?.id,bi=N.findIndex(x=>x.type==='bilan'&&id&&x.l.includes(id)),n=bi<0?N.findIndex(x=>x.t===m.q):bi,b=el('button','',p.net<0?'perdu':''),v=el('b'),t=el('span',m.q);
+  const {m,k,p}=f,N=fin?fin[2]:notes,id=N.find(x=>x.qui===k&&x.t===p.q)?.id,bi=N.findIndex(x=>x.type==='bilan'&&id&&x.l.includes(id)),n=bi<0?N.findIndex(x=>x.qui===k&&x.t===p.q):bi,b=el('button','',p.net<0?'perdu':''),v=el('b'),t=el('span',p.q),dit=el('small');
   v.append(el('small','Dernier verdict'),`${p.vendu?'Vendu':m.r==='annule'?'Annulé':p.net<0?'Perdu':'Gagné'} ${p.net<0?'−':'+'}${prix(Math.abs(p.net))}`);
-  t.append(el('small',`${NAME[k]} disait ${p.cote.toUpperCase()} avec ${usd(p.mise)}${p.strat==='test'?' pour le test':''}${['oui','non'].includes(m.r)?`, la réponse est ${m.r.toUpperCase()}`:''}.${bi<0?'':' Voir le bilan'}`));
+  dit.append(badge(k),` avait parié ${p.cote.toUpperCase()} avec ${usd(p.mise)}${p.strat==='test'?' pour le test':''}${['oui','non'].includes(m.r)?`, la réponse est ${m.r.toUpperCase()}`:''}.${bi<0?'':' Voir le bilan'}`);t.append(dit);
   b.append(v,t);b.onclick=()=>{if(n>=0){show(n,true);$('n-t').scrollIntoView({block:'center',behavior:still?'auto':'smooth'})}};$('verdict').replaceChildren(b);
 }
 function lignes(){ // les autres marchés
@@ -262,8 +266,8 @@ function icone(ok){
 }
 function ligne(m){{
     const r=el('div','','bet');r.append(el('div',m.q),el('div',m.r?(m.r==='annule'?'Annulé':'Fini : '+m.r.toUpperCase()):m.fin?'Fin le '+jour(ms(m.fin)):'En cours','st'));
-    for(const k of ALL){const p=m[k],d=el('div');if(k==='equipe'&&!p)continue;d.append(el('span',NAME[k]),...icone(juste(m,p)));
-      if(!p)d.append(' ne joue pas');else if(!p.mise)d.append(` estime le OUI à ${p.p}\u00a0%`,el('b','sans mise'));else{d.append(` ${p.cote.toUpperCase()} à ${p.prix.toFixed(2).replace('.',',')}\u00a0$`);d.append(el('b',p.net!==undefined?gain(p.net)+(p.vendu?', vendu':''):usd(p.mise)+' en jeu',p.net<0?'lost':''))}r.append(d)}
+    for(const k of ALL){const p=m[k],d=el('div');if(k==='equipe'&&!p)continue;d.append(p?badge(k):el('span',NAME[k]),...icone(juste(m,p)));
+      if(!p)d.append(' ne joue pas');else if(!p.mise)d.append(` estime le OUI à ${p.p}\u00a0%`,el('b',p.attend??'sans mise'));else{d.append(` ${p.cote.toUpperCase()} à ${p.prix.toFixed(2).replace('.',',')}\u00a0$`);d.append(el('b',p.net!==undefined?gain(p.net)+(p.vendu?', vendu':''):usd(p.mise)+' en jeu',p.net<0?'lost':''))}r.append(d)}
     r.append(...avis(m));return r}
 }
 function show(n,byUser){
