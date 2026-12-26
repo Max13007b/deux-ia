@@ -252,9 +252,9 @@ function verdict(){ // le dernier pari terminé, gagné ou perdu
   dit.append(badge(k),` avait parié ${p.cote.toUpperCase()} avec ${usd(p.mise)}${p.strat==='test'?' pour le test':''}${['oui','non'].includes(m.r)?`, la réponse est ${m.r.toUpperCase()}`:''}.${bi<0?'':' Voir le bilan'}`);t.append(dit);
   b.append(v,t);b.onclick=()=>{if(n>=0){show(n,true);$('n-t').scrollIntoView({block:'center',behavior:still?'auto':'smooth'})}};$('verdict').replaceChildren(b);
 }
-function lignes(){ // les autres marchés
-  const l=Object.values(mk).filter(m=>m.r||!ALL.some(k=>m[k]?.mise&&m[k].net===undefined)),clos=m=>Math.max(...ALL.map(k=>m[k]?.clos??-1)),finis=l.filter(m=>m.r).sort((a,b)=>clos(b)-clos(a)),ouv=l.filter(m=>!m.r).sort((a,b)=>(a.fin?ms(a.fin):1/0)-(b.fin?ms(b.fin):1/0));
-  $('rows').replaceChildren(...[['En attente',ouv],['Terminés',finis]].flatMap(([t,ms])=>ms.length?[el('h3',`${t} (${ms.length})`),...replier(t,5,t==='Terminés'?'terminés':'pronostics',ms.map(ligne),lignes)]:[]));
+function lignes(){ // tous les marchés, paris en cours d'abord
+  const l=Object.values(mk),clos=m=>Math.max(...ALL.map(k=>m[k]?.clos??-1)),finis=l.filter(m=>m.r).sort((a,b)=>clos(b)-clos(a)),ouv=l.filter(m=>!m.r).sort((a,b)=>(a.fin?ms(a.fin):1/0)-(b.fin?ms(b.fin):1/0)),jeu=m=>ALL.some(k=>m[k]?.mise&&m[k].net===undefined);
+  $('rows').replaceChildren(...[['Paris en cours',ouv.filter(jeu)],['Pronostics sans mise',ouv.filter(m=>!jeu(m))],['Terminés',finis]].flatMap(([t,ms])=>ms.length?[el('h3',`${t} (${ms.length})`),...replier(t,5,t==='Terminés'?'terminés':t==='Paris en cours'?'paris':'pronostics',ms.map(ligne),lignes)]:[]));
 }
 function juste(m,p){ // true bon, false raté, null si on ne peut pas trancher (en cours, annulé, 50 % pile)
   if(!p||p.net===undefined||m.r==='annule')return null;
